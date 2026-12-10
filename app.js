@@ -64,6 +64,108 @@
     el.classList.add('construido');
     el.querySelectorAll('[data-contar]').forEach(contar);
     if (el.matches('[data-contar]')) contar(el);
+    if (el.classList.contains('saludo')) animarNombres();
+  }
+  /* ---------- «Hola, soy …»: nombres de los proyectos ---------- */
+  // Cada inicial cae desde arriba, el nombre se despliega hacia la derecha, se recoge
+  // y la inicial se cae para dar paso a la siguiente. En MeDios la M se queda:
+  // de ella sale «Monroy» y luego «Selvin» aparece desde atrás.
+  async function animarNombres() {
+    const cont = document.getElementById('nombres');
+    if (!cont || cont.dataset.animado || sinMovimiento) return;
+    cont.dataset.animado = '1';
+
+    const PROYECTOS = ['LikeYou', 'Control', 'LiveSheets', 'Alabanza', 'MeDios'];
+    const ESPERA = 650;          // tiempo que se queda cada nombre completo (ms)
+    const PASO_ABRIR = 34;       // retraso entre letras al desplegar (ms)
+    const PASO_CERRAR = 22;      // retraso entre letras al recoger (ms)
+    const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    cont.innerHTML =
+      '<span class="n-selvin" aria-hidden="true"><span class="n-ini">S</span>elvin&nbsp;</span>' +
+      '<span class="n-palabra" aria-hidden="true"><span class="n-inicial"></span><span class="n-resto"></span></span>';
+    const inicial = cont.querySelector('.n-inicial');
+    const resto = cont.querySelector('.n-resto');
+    const selvin = cont.querySelector('.n-selvin');
+
+    function medir(el) {
+      el.classList.add('medir');
+      el.style.setProperty('--w', el.getBoundingClientRect().width + 'px');
+      el.classList.remove('medir');
+    }
+
+    // La inicial actual cae hacia abajo y la nueva entra desde arriba con un pequeño rebote.
+    // Se espera con temporizadores (no con .finished) para que nunca se quede trabada.
+    async function cambiarInicial(letra) {
+      if (inicial.textContent === letra) return;
+      if (inicial.textContent) {
+        inicial.animate(
+          [{ transform: 'none', opacity: 1 }, { transform: 'translateY(70%) rotate(10deg)', opacity: 0 }],
+          { duration: 190, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }
+        );
+        await esperar(190);
+      }
+      inicial.getAnimations().forEach((a) => a.cancel());
+      inicial.textContent = letra;
+      inicial.animate(
+        [
+          { transform: 'translateY(-90%)', opacity: 0 },
+          { transform: 'translateY(8%)', opacity: 1, offset: 0.7 },
+          { transform: 'none', opacity: 1 }
+        ],
+        { duration: 300, easing: 'cubic-bezier(.3,.7,.4,1)' }
+      );
+      await esperar(260);
+    }
+
+    async function desplegar(palabra) {
+      resto.innerHTML = '';
+      const letras = Array.from(palabra.slice(1)).map((c) => {
+        const s = document.createElement('span');
+        s.className = 'n-letra';
+        s.textContent = c;
+        resto.appendChild(s);
+        medir(s);
+        return s;
+      });
+      letras.forEach((s, i) => setTimeout(() => s.classList.add('on'), i * PASO_ABRIR));
+      await esperar(letras.length * PASO_ABRIR + 220);
+      // Ya abiertas, se dejan sin recorte para que ninguna letra quede cortada
+      letras.forEach((s) => s.classList.add('suelta'));
+      return letras;
+    }
+
+    async function recoger(letras) {
+      letras.forEach((s) => s.classList.remove('suelta'));
+      letras.slice().reverse().forEach((s, i) => setTimeout(() => s.classList.remove('on'), i * PASO_CERRAR));
+      await esperar(letras.length * PASO_CERRAR + 200);
+    }
+
+    for (const nombre of PROYECTOS) {
+      await cambiarInicial(nombre[0]);
+      const letras = await desplegar(nombre);
+      await esperar(nombre === 'MeDios' ? ESPERA + 300 : ESPERA);
+      await recoger(letras);
+    }
+
+    // La M de MeDios se queda y de ella sale «Monroy»
+    await desplegar('Monroy');
+    await esperar(250);
+
+    // «Selvin» aparece desde atrás de Monroy: todo se mueve con transform y clip-path
+    // (sin cambiar el tamaño de la línea en cada cuadro), así el movimiento es fluido.
+    selvin.style.display = 'inline-block';
+    const ancho = selvin.getBoundingClientRect().width;
+    const curva = 'cubic-bezier(.65,0,.25,1)';
+    cont.animate(
+      [{ transform: 'translateX(' + -ancho + 'px)' }, { transform: 'none' }],
+      { duration: 1100, easing: curva }
+    );
+    selvin.animate(
+      [{ clipPath: 'inset(-20% -2% -20% 100%)', opacity: 0.3 }, { clipPath: 'inset(-20% -2% -20% 0)', opacity: 1 }],
+      { duration: 1100, easing: curva }
+    );
   }
 
   if (sinMovimiento || !('IntersectionObserver' in window)) {

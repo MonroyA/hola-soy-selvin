@@ -76,10 +76,28 @@ main { width: min(var(--ancho), 100% - 48px); margin-inline: auto; }
   display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .14em;
   text-transform: uppercase; color: var(--turquesa); margin-bottom: 18px;
 }
-.saludo { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 600; color: var(--texto); margin-bottom: 10px; }
-.saludo strong { font-weight: 800; }
-.mano { display: inline-block; transform-origin: 70% 80%; animation: saludar 2.2s ease-in-out 1.2s 2; }
-@keyframes saludar { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-8deg); } }
+.saludo { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 600; color: var(--texto); margin-bottom: 14px; }
+/* «Hola, soy …» y abajo, en grande, los nombres de los proyectos que se despliegan desde su inicial */
+.nombres {
+  display: block; width: max-content; white-space: nowrap; margin-top: 4px;
+  font-size: clamp(2.3rem, 6.2vw, 4.6rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.12;
+  min-height: 1.12em; will-change: transform;
+}
+.n-palabra, .n-inicial, .n-letra, .n-selvin { display: inline-block; vertical-align: bottom; }
+.n-inicial { color: var(--turquesa); }
+/* Las letras se deslizan de lado: entran de izquierda a derecha y regresan de derecha a izquierda.
+   El relleno vertical (compensado con margen negativo) deja sitio a las colas como la de la «y». */
+.n-letra {
+  overflow: hidden; max-width: 0; opacity: 0; transform: translateX(-.5em);
+  padding: .15em 0 .25em; margin: -.15em 0 -.25em;
+  transition: max-width .2s cubic-bezier(.2, .7, .2, 1), opacity .16s, transform .22s cubic-bezier(.2, .7, .2, 1);
+}
+.n-letra.on { max-width: var(--w); opacity: 1; transform: none; }
+/* Ya abierta, la letra no se recorta por ningún lado */
+.n-letra.suelta { overflow: visible; }
+.n-letra.medir { max-width: none; transition: none; }
+.n-selvin { display: none; }
+.n-selvin .n-ini { color: var(--turquesa); }
 .hero h1 {
   font-size: clamp(2.1rem, 5.4vw, 4.2rem); line-height: 1.08; letter-spacing: -.035em;
   font-weight: 800; max-width: 17ch;
