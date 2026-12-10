@@ -38,11 +38,12 @@
   // Las piezas que los cursores "dibujan", en el orden del documento.
   const SELECTOR = [
     '.barra',
-    '.hero .saludo', '.hero .etiqueta', '.hero h1', '.intro', '.hero > .hero-botones .btn', '.cifras li',
+    '.hero .saludo', '.hero .etiqueta', '.hero h1', '.intro', '.hero .hero-botones .btn', '.cifras li',
+    '.foto-marco',
     '.titulo-seccion .etiqueta', '.titulo-seccion h2', '.filtros',
-    '.tarjeta', '.tarjeta-media', '.tarjeta-cabeza', '.tarjeta-cuerpo > p', '.puntos', '.tecnologias', '.enlace',
+    '.tarjeta', '.tarjeta-media', '.tarjeta-cabeza', '.tarjeta-cuerpo > p', '.puntos', '.tecnologias', '.enlace', '.detalle',
     '.bloque',
-    '.contacto-caja', '.contacto-caja > .etiqueta', '.contacto-caja > h2', '.contacto-caja > p:not(.etiqueta)', '.contacto-caja .btn',
+    '.contacto-caja', '.contacto-caja > .etiqueta', '.contacto-caja > h2', '.contacto-caja > p:not(.etiqueta)', '.formulario', '.redes', '.cv-enlace',
     '.pie'
   ].join(',');
 
@@ -184,6 +185,7 @@
   document.body.appendChild(obra);
 
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  const LENTO_PORTADA = 1.5; // ritmo de la portada: 1 = pausado; el resto va a 0.6 cuando hay mucho pendiente (más alto = más lento)
   const pendientes = new Set(piezas);   // aún sin construir
   const cola = [];                       // visibles, esperando cursor
   const enCurso = new Set();
@@ -248,7 +250,9 @@
     clearTimeout(cur.timerDescanso);
     cur.el.classList.remove('descansa');
 
-    const rapido = cola.length > 10 ? 0.6 : 1;   // si hay mucho pendiente, se apuran
+    // La portada (lo primero que se ve al entrar) se construye más despacio; lo demás, a la velocidad normal
+    const portada = !!el.closest('.hero, .barra');
+    const rapido = portada ? LENTO_PORTADA : (cola.length > 10 ? 0.6 : 1);   // si hay mucho pendiente, se apuran
     const tMover = Math.round(280 * rapido);
     const tDibujar = Math.round(320 * rapido);
 
@@ -301,16 +305,31 @@
     repartir();
   }
 
-  // Dar trabajo a cada cursor libre
+  // Cascada: cada pieza empieza un momento después de la anterior, en el orden de la página,
+  // para que se note cómo avanza la construcción en lugar de arrancar todas a la vez.
+  const CASCADA_PORTADA = 280;   // ms entre una pieza y la siguiente en la portada
+  const CASCADA_RESTO = 95;      // ms entre piezas en las demás secciones (cascada, pero a la velocidad de siempre)
+  let proximoInicio = 0, esperaCascada = null;
+
+  // Dar trabajo a un cursor libre, de uno en uno
   function repartir() {
-    for (const cur of cursores) {
-      if (cur.ocupado) continue;
-      const i = cola.findIndex((el) => !enCurso.has(el) && lista(el));
-      if (i === -1) return;
-      const el = cola.splice(i, 1)[0];
-      enCurso.add(el);
-      construir(cur, el);
+    const libre = cursores.find((c) => !c.ocupado);
+    if (!libre) return;
+    const i = cola.findIndex((el) => !enCurso.has(el) && lista(el));
+    if (i === -1) return;
+    const ahora = performance.now();
+    if (ahora < proximoInicio) {
+      if (!esperaCascada) esperaCascada = setTimeout(() => { esperaCascada = null; repartir(); }, proximoInicio - ahora);
+      return;
     }
+    const el = cola.splice(i, 1)[0];
+    enCurso.add(el);
+    // las piezas ocultas o que ya quedaron fuera de pantalla se arman al instante y no esperan turno
+    const r = rectDe(el);
+    const visible = r.w >= 1 && r.h >= 1 && r.y + r.h >= window.scrollY && r.y <= window.scrollY + window.innerHeight;
+    if (visible) proximoInicio = ahora + (el.closest('.hero, .barra') ? CASCADA_PORTADA : CASCADA_RESTO);
+    construir(libre, el);
+    repartir();
   }
 
   const vigia = new IntersectionObserver((entradas) => {

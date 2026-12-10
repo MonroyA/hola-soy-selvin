@@ -49,6 +49,7 @@
   const FASES = [
     { id: 'inicio', nombre: 'Inicio' },
     { id: 'proyectos', nombre: 'Proyectos' },
+    { id: 'trayectoria', nombre: 'Trayectoria' },
     { id: 'habilidades', nombre: 'Habilidades' },
     { id: 'contacto', nombre: 'Contacto' }
   ].filter((f) => document.getElementById(f.id));
@@ -262,7 +263,7 @@
     caja.innerHTML =
       `<svg class="tela" fill="none" stroke="currentColor" viewBox="0 0 ${T} ${T}" aria-hidden="true" focusable="false">` +
         '<defs>' +
-          '<filter id="tela-brillo" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>' +
+          '<filter id="tela-brillo" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter>' +
           '<filter id="arana-desenfoque" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur id="arana-desenfoque-g" stdDeviation="0 0"/></filter>' +
           '<radialGradient id="ar-abdomen" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#b3262f"/><stop offset=".55" stop-color="#6d1119"/><stop offset="1" stop-color="#1c0508"/></radialGradient>' +
           '<radialGradient id="ar-torax" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#36588f"/><stop offset=".6" stop-color="#16294b"/><stop offset="1" stop-color="#070d1a"/></radialGradient>' +
@@ -350,10 +351,30 @@
     let pausa = 900, fase = 0, angulo = 0, x = 0, y = 0, ultimo = 0, visible = true;
     const VELOCIDAD = 46;                                // unidades por segundo
 
+    // Si el cursor se acerca, la araña se asusta: corre más rápido y se aleja de él
+    const svgTela = caja.querySelector('svg');
+    let raton = null, ultimoGiro = 0;
+    const RADIO_MIEDO = 95;
+    document.addEventListener('pointermove', (e) => {
+      const m = svgTela.getScreenCTM();
+      if (!m) return;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      raton = { x: p.x, y: p.y };
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { raton = null; });
+    const distRaton = (px, py) => (raton ? Math.hypot(px - raton.x, py - raton.y) : Infinity);
+    const asustada = () => distRaton(x, y) < RADIO_MIEDO;
+    const finDe = (v) => (v.invertido ? v.tramo.a : v.tramo.b);
+
     function elegirTramo() {
       const opciones = nodos.get(nodo).filter((v) => v.clave !== previo && +v.clave.split(',')[1] >= 2);
       const lista = opciones.length ? opciones : nodos.get(nodo);
-      const v = lista[Math.floor(azar() * lista.length)];
+      let v = lista[Math.floor(azar() * lista.length)];
+      if (asustada()) {
+        // toma el hilo que más la aleja del cursor
+        v = nodos.get(nodo).filter((o) => +o.clave.split(',')[1] >= 2)
+          .reduce((mejor, o) => (distRaton(finDe(o).x, finDe(o).y) > distRaton(finDe(mejor).x, finDe(mejor).y) ? o : mejor), v);
+      }
       previo = nodo; nodo = v.clave; tramo = v.tramo; invertido = v.invertido; t = 0; largo = largoTramo(tramo);
     }
 
@@ -366,7 +387,7 @@
       angulo += dif * 0.25;
       tejedora.setAttribute('transform', `translate(${f(x)} ${f(y)}) rotate(${f((angulo * 180) / Math.PI)}) scale(1.15)`);
       // desenfoque de movimiento: solo en la dirección en que avanza
-      desenfoque.setAttribute('stdDeviation', `${f(andando ? 0.6 + velocidad * 0.03 : 0)} 0`);
+      desenfoque.setAttribute('stdDeviation', `${f(andando ? 1.4 + velocidad * 0.06 : 0.7)} ${f(andando ? 0.6 : 0.7)}`);
       moverPatas(fase, andando);
     }
 
@@ -374,18 +395,27 @@
       const dt = Math.min(0.05, (ahora - (ultimo || ahora)) / 1000);
       ultimo = ahora;
       if (!visible) return requestAnimationFrame(paso);
+      const miedo = asustada();
+      if (miedo) {
+        pausa = 0;
+        // si va hacia el cursor, se da la vuelta en el mismo hilo
+        const fin = invertido ? tramo.a : tramo.b;
+        if (ahora - ultimoGiro > 500 && distRaton(fin.x, fin.y) < distRaton(x, y)) {
+          invertido = !invertido; t = 1 - t; [nodo, previo] = [previo, nodo]; ultimoGiro = ahora;
+        }
+      }
       if (pausa > 0) {
         pausa -= dt * 1000;
         ubicar(false, 0);
       } else {
         // acelera al arrancar y frena al llegar, como una araña de verdad
         const suave = Math.sin(Math.PI * Math.min(1, Math.max(0.08, t)));
-        const v = VELOCIDAD * (0.45 + 0.75 * suave);
+        const v = VELOCIDAD * (miedo ? 2.6 : 1) * (0.45 + 0.75 * suave);
         t += (v * dt) / largo;
         fase += v * dt * 0.55;
         if (t >= 1) {
           t = 1; ubicar(true, v);
-          if (azar() < 0.35) pausa = entre(350, 1600);  // se detiene a ratos
+          if (!miedo && azar() < 0.35) pausa = entre(350, 1600);  // se detiene a ratos
           elegirTramo();
         } else {
           ubicar(true, v);
@@ -417,13 +447,36 @@
   if (!sinMovimiento) {
     document.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      const s = document.createElement('div');
-      s.className = 'disparo';
-      s.style.left = e.pageX + 'px';
-      s.style.top = e.pageY + 'px';
-      s.innerHTML = telarana({ ancho: 80, alto: 80, cx: 40, cy: 40, radio: 36, rayos: 9, anillos: 3 });
-      document.body.appendChild(s);
-      setTimeout(() => s.remove(), 1100);
+      if (e.target.closest('input, textarea, select')) return;
+      // el hilo sale del borde de arriba de la pantalla, un poco inclinado
+      const x0 = e.pageX + (e.clientX < innerWidth / 2 ? 1 : -1) * Math.min(160, e.clientY * 0.35);
+      const y0 = window.scrollY;
+      const largo = Math.hypot(e.pageX - x0, e.pageY - y0);
+      const hilo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      hilo.setAttribute('class', 'lanzado');
+      hilo.setAttribute('width', document.documentElement.scrollWidth);
+      hilo.setAttribute('height', e.pageY + 10);
+      hilo.innerHTML = `<line x1="${x0}" y1="${y0}" x2="${e.pageX}" y2="${e.pageY}"/>`;
+      const linea = hilo.firstChild;
+      document.body.appendChild(hilo);
+      const viaje = Math.min(260, 120 + largo * 0.15);
+      linea.animate([{ strokeDasharray: `0 ${largo}` }, { strokeDasharray: `${largo} 0` }],
+        { duration: viaje, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' });
+      setTimeout(() => {
+        const s = document.createElement('div');
+        s.className = 'disparo';
+        s.style.left = e.pageX + 'px';
+        s.style.top = e.pageY + 'px';
+        s.innerHTML = telarana({ ancho: 80, alto: 80, cx: 40, cy: 40, radio: 36, rayos: 9, anillos: 3 });
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 3500);
+        // el hilo se recoge cuando la telaraña empieza a despegarse
+        setTimeout(() => {
+          linea.animate([{ strokeDasharray: `${largo} 0`, strokeDashoffset: 0 }, { strokeDasharray: `${largo} ${largo}`, strokeDashoffset: largo }],
+            { duration: 420, easing: 'ease-in', fill: 'forwards' });
+          setTimeout(() => hilo.remove(), 450);
+        }, 1700);
+      }, viaje);
     });
   }
 })();
