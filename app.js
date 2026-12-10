@@ -328,25 +328,11 @@
   function finalizar() {
     vigia.disconnect();
     document.documentElement.classList.remove('construyendo');
-    saltar.classList.add('oculto');
     setTimeout(() => {
       cursores.forEach((c) => c.el.classList.add('descansa'));
       setTimeout(() => obra.remove(), 800);
     }, 1200);
   }
-
-  // Botón para saltar la animación
-  const saltar = document.createElement('button');
-  saltar.className = 'saltar';
-  saltar.type = 'button';
-  saltar.textContent = 'Saltar animación';
-  saltar.addEventListener('click', () => {
-    cola.length = 0;
-    Array.from(pendientes).forEach((el) => { pendientes.delete(el); terminarPieza(el); });
-    obra.querySelectorAll('.marco').forEach((m) => m.remove());
-    finalizar();
-  });
-  document.body.appendChild(saltar);
 
   activarFiltros();
 
