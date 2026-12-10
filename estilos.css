@@ -1,11 +1,11 @@
 :root {
-  --fondo: #0b1020;
+  --fondo: #07070b;
   --panel: rgba(255, 255, 255, 0.045);
   --linea: rgba(255, 255, 255, 0.10);
   --texto: #e8ecf6;
   --suave: #9aa6c2;
   --azul: #2f8cff;
-  --turquesa: #22d3c5;
+  --turquesa: #41aca4;
   --verde: #3ddc84;
   --ambar: #ffb547;
   --radio: 20px;
@@ -16,7 +16,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 body {
-  background: var(--fondo);
+  background: radial-gradient(circle at 50% 0%, #2a2a36, #1d1d26 45%, #121217 80%) fixed;
   color: var(--texto);
   line-height: 1.6;
   overflow-x: hidden;
