@@ -25,17 +25,17 @@
       }
       d += `<path class="hebra anillo" pathLength="1" style="--k:${k}" d="${s}"/>`;
     }
-    return `<svg class="telarana ${clase}" viewBox="0 0 ${ancho} ${alto}" aria-hidden="true" focusable="false">${d}</svg>`;
+    return `<svg class="telarana ${clase}" fill="none" stroke="currentColor" viewBox="0 0 ${ancho} ${alto}" aria-hidden="true" focusable="false">${d}</svg>`;
   }
 
   /* ---------- La araña ---------- */
   const ARANA_SVG =
     '<svg viewBox="-20 -18 40 40" aria-hidden="true" focusable="false">' +
-      '<g class="patas izq">' +
+      '<g class="patas izq" fill="none">' +
         '<path d="M-4 -2 L-12 -9 L-15 -16"/><path d="M-5 1 L-14 -2 L-19 -6"/>' +
         '<path d="M-5 4 L-14 6 L-18 12"/><path d="M-4 6 L-10 12 L-12 19"/>' +
       '</g>' +
-      '<g class="patas der">' +
+      '<g class="patas der" fill="none">' +
         '<path d="M4 -2 L12 -9 L15 -16"/><path d="M5 1 L14 -2 L19 -6"/>' +
         '<path d="M5 4 L14 6 L18 12"/><path d="M4 6 L10 12 L12 19"/>' +
       '</g>' +
@@ -260,7 +260,7 @@
     const caja = document.createElement('div');
     caja.className = 'telarana-portada';
     caja.innerHTML =
-      `<svg class="tela" viewBox="0 0 ${T} ${T}" aria-hidden="true" focusable="false">` +
+      `<svg class="tela" fill="none" stroke="currentColor" viewBox="0 0 ${T} ${T}" aria-hidden="true" focusable="false">` +
         '<defs>' +
           '<filter id="tela-brillo" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>' +
           '<filter id="arana-desenfoque" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur id="arana-desenfoque-g" stdDeviation="0 0"/></filter>' +
@@ -295,7 +295,7 @@
     });
     tejedora.innerHTML =
       '<g class="cuerpo-arana" filter="url(#arana-desenfoque)">' +
-        `<g class="patas">${svgPatas}</g>` +
+        `<g class="patas" fill="none">${svgPatas}</g>` +
         '<ellipse class="abdomen" cx="-7.5" cy="0" rx="8.2" ry="6"/>' +
         '<path class="dibujo-abdomen" d="M-13 0 L-10.5 -1.8 L-8 0 L-5.5 -1.8 L-3 0 M-13 0 L-10.5 1.8 L-8 0 L-5.5 1.8 L-3 0"/>' +
         '<ellipse class="torax" cx="2.6" cy="0" rx="4.6" ry="3.8"/>' +
