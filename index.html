@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hola, soy Selvin · Portafolio</title>
+  <meta name="description" content="Portafolio de Selvin: MeDios, Listas de alabanza, Control, LiveSheets y LikeYou.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="fondo" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="barra">
+    <a class="marca" href="#inicio">Selvin<span>.</span></a>
+    <nav class="menu" id="menu">
+      <a href="#proyectos">Proyectos</a>
+      <a href="#habilidades">Habilidades</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <button class="boton-menu" id="botonMenu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="inicio">
+      <p class="saludo revelar">Hola, soy <strong>Selvin</strong> <span class="mano" aria-hidden="true">👋</span></p>
+      <p class="etiqueta revelar">Desarrollador de apps · Guatemala</p>
+      <h1 class="revelar">Creo herramientas que <em>funcionan en vivo</em>: en la iglesia, en el teléfono y en el escenario.</h1>
+      <p class="intro revelar">Apps de escritorio, apps web para el teléfono y juegos móviles, diseñadas con cuidado
+        y con animaciones suaves. Aquí están los proyectos que he construido.</p>
+      <div class="hero-botones revelar">
+        <a class="btn btn-principal" href="#proyectos">Ver proyectos</a>
+        <a class="btn btn-borde" href="#contacto">Hablemos</a>
+      </div>
+      <ul class="cifras revelar">
+        <li><strong data-contar="5">0</strong><span>proyectos</span></li>
+        <li><strong>v1.2.29</strong><span>versión actual de MeDios</span></li>
+        <li><strong data-contar="3">0</strong><span>apps publicadas</span></li>
+      </ul>
+    </section>
+
+    <!-- PROYECTOS -->
+    <section class="seccion" id="proyectos">
+      <div class="titulo-seccion revelar">
+        <p class="etiqueta">Proyectos</p>
+        <h2>Lo que hemos construido</h2>
+      </div>
+
+      <div class="filtros revelar" role="group" aria-label="Filtrar proyectos">
+        <button class="chip activo" data-filtro="todos">Todos</button>
+        <button class="chip" data-filtro="escritorio">Escritorio</button>
+        <button class="chip" data-filtro="movil">Móvil y web</button>
+        <button class="chip" data-filtro="musica">Música</button>
+      </div>
+
+      <div class="proyectos">
+
+        <!-- MeDios -->
+        <article class="tarjeta destacada revelar" data-cat="escritorio musica">
+          <div class="tarjeta-media">
+            <img src="img/medios-output.png" alt="Captura de MeDios: salidas en vivo, escenas, fuentes y controles" loading="lazy">
+          </div>
+          <div class="tarjeta-cuerpo">
+            <div class="tarjeta-cabeza">
+              <h3>MeDios</h3>
+              <span class="estado publicado">Publicado · v1.2.29</span>
+            </div>
+            <p>App de escritorio para la producción de medios del servicio en la iglesia. Controla un
+              temporizador con fases de color y escenas, varias salidas en vivo (pantallas, retorno y
+              ATEM Mini), letras de cantos, Biblia y presentaciones de PowerPoint.</p>
+            <ul class="puntos">
+              <li>Control remoto desde el teléfono, en la red local o por internet</li>
+              <li>Actualizaciones automáticas con notas de versión</li>
+              <li>Sincroniza cantos y listas con la app «Listas de alabanza»</li>
+            </ul>
+            <ul class="tecnologias">
+              <li>Electron</li><li>Node.js</li><li>HTML/CSS/JS</li><li>Cloudflare Workers</li><li>Firebase</li><li>GitHub Releases</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Listas de alabanza (apps) -->
+        <article class="tarjeta revelar" data-cat="movil musica">
+          <div class="tarjeta-media media-telefono">
+            <img src="img/listas-inicio.jpg" alt="Pantalla de inicio de la app Listas de alabanza" loading="lazy">
+          </div>
+          <div class="tarjeta-cuerpo">
+            <div class="tarjeta-cabeza">
+              <h3>Listas de alabanza</h3>
+              <span class="estado publicado">Publicada</span>
+            </div>
+            <p>App para iPhone y Android (PWA) con la que el equipo de alabanza arma y comparte las listas
+              de cada servicio: charts en PDF, letras, tono, indicaciones y referencias en YouTube o audio.</p>
+            <ul class="puntos">
+              <li>Roles de moderador y colaborador; los participantes entran sin cuenta</li>
+              <li>Descarga sin conexión, avisos y modo claro/oscuro</li>
+            </ul>
+            <ul class="tecnologias">
+              <li>PWA</li><li>Firestore</li><li>Service Worker</li><li>pdf.js</li><li>GitHub Pages</li>
+            </ul>
+            <a class="enlace" href="https://monroya.github.io/temporizador/" target="_blank" rel="noopener">Abrir la app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <!-- Control -->
+        <article class="tarjeta revelar" data-cat="movil">
+          <div class="tarjeta-media media-ilustracion ilus-control" aria-hidden="true">
+            <div class="telefono">
+              <div class="tel-tiempo">00:45:00</div>
+              <div class="tel-barra"><span></span></div>
+              <div class="tel-botones"><i></i><b>▶ Iniciar</b><i></i></div>
+              <div class="tel-fila">−1 min · −10 s · +10 s · +1 min</div>
+              <div class="tel-escena"><span class="punto"></span>Prédica <small>01:00:00</small></div>
+            </div>
+            <div class="qr"></div>
+          </div>
+          <div class="tarjeta-cuerpo">
+            <div class="tarjeta-cabeza">
+              <h3>Control</h3>
+              <span class="estado publicado">Publicada</span>
+            </div>
+            <p>App del teléfono para manejar MeDios a distancia. Se vincula escaneando un código QR y
+              permite iniciar el temporizador, cambiar de escena y mostrar mensajes en pantalla desde
+              cualquier lugar con internet.</p>
+            <ul class="puntos">
+              <li>Conexión en tiempo real por WebSocket</li>
+              <li>Video «Ver cómo» para aprender a usarla</li>
+            </ul>
+            <ul class="tecnologias">
+              <li>PWA</li><li>WebSocket</li><li>Cloudflare Durable Objects</li><li>GitHub Pages</li>
+            </ul>
+            <a class="enlace" href="https://monroya.github.io/temporizador/control/" target="_blank" rel="noopener">Ver la app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <!-- LiveSheets -->
+        <article class="tarjeta revelar" data-cat="escritorio musica">
+          <div class="tarjeta-media media-ilustracion ilus-hoja" aria-hidden="true">
+            <div class="hoja">
+              <div class="hoja-titulo">Mi canción <small>Tono: G · ♩ = 72</small></div>
+              <div class="hoja-seccion">INTRO</div>
+              <div class="pentagrama">
+                <div class="acordes"><span>G</span><span>D/F#</span><span>Em⁷</span><span>C(add2)</span></div>
+              </div>
+              <div class="hoja-seccion">CORO</div>
+              <div class="pentagrama">
+                <div class="acordes"><span>C</span><span>G/B</span><span>Am⁷</span><span>D(sus4)</span></div>
+              </div>
+            </div>
+            <div class="pistas">
+              <span style="--h:.55">Voz</span><span style="--h:.8">Bajo</span><span style="--h:.4">Batería</span><span style="--h:.7">Piano</span>
+            </div>
+          </div>
+          <div class="tarjeta-cuerpo">
+            <div class="tarjeta-cabeza">
+              <h3>LiveSheets <small class="alias">(Transcriptor)</small></h3>
+              <span class="estado desarrollo">En desarrollo · v0.1</span>
+            </div>
+            <p>App de escritorio que toma un audio, un video o un enlace de YouTube y saca el chart de
+              acordes: tono, tempo, compás y acordes, dibujados como una hoja «lead sheet» escrita a mano.</p>
+            <ul class="puntos">
+              <li>Separa la canción en pistas (voz, bajo, batería, guitarra, piano…)</li>
+              <li>Todo se corrige a mano y se exporta a PDF</li>
+              <li>Pensada para alabanza y para piano o guitarra solos</li>
+            </ul>
+            <ul class="tecnologias">
+              <li>Electron</li><li>Python</li><li>Demucs</li><li>librosa</li><li>faster-whisper</li><li>SVG</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- LikeYou -->
+        <article class="tarjeta revelar" data-cat="movil">
+          <div class="tarjeta-media media-ilustracion ilus-juego" aria-hidden="true">
+            <div class="juego">
+              <div class="juego-marcador">Puntos <b>120</b></div>
+              <span class="objetivo o1"></span><span class="objetivo o2"></span><span class="objetivo o3"></span>
+            </div>
+          </div>
+          <div class="tarjeta-cuerpo">
+            <div class="tarjeta-cabeza">
+              <h3>LikeYou</h3>
+              <span class="estado desarrollo">En desarrollo</span>
+            </div>
+            <p>Juego móvil para Android e iOS con una sola base de código. Por ahora incluye un juego
+              demo de tocar objetivos, con pruebas automáticas y vista previa en la web.</p>
+            <ul class="tecnologias">
+              <li>Expo</li><li>React Native</li><li>TypeScript</li><li>Jest</li>
+            </ul>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- HABILIDADES -->
+    <section class="seccion" id="habilidades">
+      <div class="titulo-seccion revelar">
+        <p class="etiqueta">Habilidades</p>
+        <h2>Con qué trabajo</h2>
+      </div>
+      <div class="habilidades">
+        <div class="bloque revelar">
+          <h3>Escritorio</h3>
+          <p>Electron, Node.js, actualizaciones automáticas, salidas a varias pantallas y equipos de video.</p>
+        </div>
+        <div class="bloque revelar">
+          <h3>Web y móvil</h3>
+          <p>Apps instalables (PWA), Expo y React Native, diseño adaptable a teléfono y tableta.</p>
+        </div>
+        <div class="bloque revelar">
+          <h3>Nube</h3>
+          <p>Firebase (Firestore), Cloudflare Workers, tiempo real con WebSocket, GitHub Pages.</p>
+        </div>
+        <div class="bloque revelar">
+          <h3>Audio y música</h3>
+          <p>Separación de pistas, detección de acordes y tono, charts y transposición.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="seccion contacto" id="contacto">
+      <div class="contacto-caja revelar">
+        <p class="etiqueta">Contacto</p>
+        <h2>¿Tienes una idea para una app?</h2>
+        <p>Escríbeme y la hacemos realidad.</p>
+        <div class="hero-botones">
+          <a class="btn btn-principal" href="mailto:selvincordero2017@gmail.com">selvincordero2017@gmail.com</a>
+          <a class="btn btn-borde" href="https://github.com/MonroyA" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>© <span id="anio">2026</span> Selvin · Hecho a mano con HTML, CSS y JavaScript.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
