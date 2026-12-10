@@ -132,7 +132,7 @@
 
   function mover(cur, x, y, ms) {
     // Que el cursor no se salga de la pantalla visible
-    const maxX = window.scrollX + document.documentElement.clientWidth - 70;
+    const maxX = window.scrollX + document.documentElement.clientWidth - 110;
     const minY = window.scrollY + 8;
     const maxY = window.scrollY + window.innerHeight - 40;
     cur.x = Math.max(4, Math.min(x, maxX));
